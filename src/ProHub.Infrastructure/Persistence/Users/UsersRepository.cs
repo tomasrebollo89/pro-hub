@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ProHub.Domain.Interfaces.Persistence.Repositories;
 using ProHub.Domain.Models;
 
@@ -17,9 +18,16 @@ public class UsersRepository : IUsersRepository
         await _context.Users.AddAsync(user, cancellationToken);
     }
 
-    public async Task<User> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<User> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return await _context.Users.FindAsync([id], cancellationToken: cancellationToken);
+    }
+
+    public async Task<User> GetByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        return await _context.Users
+                             .AsNoTracking()
+                             .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
 
     public async Task UpdateAsync(User user, CancellationToken cancellationToken)

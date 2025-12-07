@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProHub.Application.Commands\ProHub.Application.Commands.csproj" />
+    <ProjectReference Include="..\ProHub.Application.Queries\ProHub.Application.Queries.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -11,6 +12,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="StackExchange.Redis" Version="2.10.1" />
   </ItemGroup>
 
   <PropertyGroup>

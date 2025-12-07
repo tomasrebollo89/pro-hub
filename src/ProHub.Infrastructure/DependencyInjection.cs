@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ProHub.Domain.Interfaces.Authentication;
 using ProHub.Domain.Interfaces.Persistence;
 using ProHub.Domain.Interfaces.Persistence.Repositories;
 using ProHub.Domain.Interfaces.Validation;
+using ProHub.Infrastructure.Authentication;
 using ProHub.Infrastructure.Persistence.Users;
 using ProHub.Infrastructure.Validation;
+using StackExchange.Redis;
 
 namespace ProHub.Infrastructure;
 
@@ -32,6 +35,12 @@ public static class DependencyInjection
 
         // Register validators
         services.AddScoped<IEmailUniquenessChecker, EmailUniquenessChecker>();
+
+        // TODO: Redis installation and usage
+        // var redisConn = configuration.GetSection("Redis")["ConnectionString"] ?? "localhost:6379";
+        // var multiplexer = ConnectionMultiplexer.Connect(redisConn);
+        // services.AddSingleton<IConnectionMultiplexer>(multiplexer);
+        services.AddSingleton<ITokenStore, InMemoryTokenStore>();
 
         return services;
     }
