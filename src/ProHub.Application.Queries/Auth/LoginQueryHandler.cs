@@ -52,8 +52,11 @@ public class LoginQueryHandler : IRequestHandler<LoginQuery, LoginResult>
         var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), // <- add explicit NameIdentifier
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new Claim(ClaimTypes.Email, user.Email), // optional but helpful
             new Claim("name", user.Name ?? string.Empty),
+            new Claim(ClaimTypes.Name, $"{user.Name} {user.LastName}"), // optional
             new Claim("type", user.Type.ToString())
         };
 

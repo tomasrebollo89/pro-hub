@@ -21,7 +21,10 @@ public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, C
         var httpContext = _httpContextAccessor.HttpContext 
             ?? throw new InvalidOperationException("HttpContext is not available");
 
-        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
+        // Try primary claim types, fallback to JWT "sub"
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                          ?? httpContext.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub);
+
         if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
             throw new UnauthorizedAccessException("User ID not found in token");
 
