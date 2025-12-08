@@ -25,6 +25,7 @@ public class InMemoryTokenStore : ITokenStore
 
     public Task RevokeTokenAsync(string token)
     {
-        throw new NotImplementedException();
+        _store.Remove(token, out _);
+        return Task.CompletedTask;
     }
 }

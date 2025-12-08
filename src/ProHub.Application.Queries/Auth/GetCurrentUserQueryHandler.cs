@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -23,7 +24,7 @@ public class GetCurrentUserQueryHandler : IRequestHandler<GetCurrentUserQuery, C
 
         // Try primary claim types, fallback to JWT "sub"
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)
-                          ?? httpContext.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub);
+                          ?? httpContext.User.FindFirst(JwtRegisteredClaimNames.Sub);
 
         if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out var userId))
             throw new UnauthorizedAccessException("User ID not found in token");

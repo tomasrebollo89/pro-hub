@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using ProHub.API.ExceptionHandling;
+using ProHub.API.Security;
 using ProHub.Application.Commands;
 using ProHub.Application.Queries;
 using ProHub.Infrastructure;
@@ -13,6 +14,9 @@ builder.Services.AddApplication();
 builder.Services.AddApplicationQueries();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
+
+// Register Jwt events handler
+builder.Services.AddScoped<JwtTokenEvents>();
 
 // Add JWT Authentication
 var jwtSection = builder.Configuration.GetSection("Jwt");
@@ -39,44 +43,7 @@ builder.Services
         };
 
         // Validate that the token exists in the token store (e.g. not revoked)
-        options.Events = new JwtBearerEvents
-        {
-            OnTokenValidated = async context =>
-            {
-                try
-                {
-                    var tokenStore = context.HttpContext.RequestServices.GetService(typeof(ProHub.Domain.Interfaces.Authentication.ITokenStore)) as ProHub.Domain.Interfaces.Authentication.ITokenStore;
-                    if (tokenStore == null)
-                    {
-                        // No token store configured; allow but log
-                        return;
-                    }
-
-                    var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-                    string token = null;
-                    if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-                    {
-                        token = authHeader.Substring("Bearer ".Length).Trim();
-                    }
-
-                    if (string.IsNullOrEmpty(token))
-                    {
-                        context.Fail("Missing token");
-                        return;
-                    }
-
-                    var isActive = await tokenStore.IsTokenActiveAsync(token);
-                    if (!isActive)
-                    {
-                        context.Fail("Token is not active or has been revoked");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    context.Fail("Token validation error");
-                }
-            }
-        };
+        options.EventsType = typeof(JwtTokenEvents);
     });
 
 // Add services to the container.
